@@ -1,0 +1,2363 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>华西智慧财务服务平台 · 报销单详情（审批通过）</title>
+<style>
+  /* ==== base reset ==== */
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    font-family: "PingFang SC", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    font-size: 13px;
+    background: #f5f6f8;
+    color: #2b2f36;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ==== top brand bar ==== */
+  .topbar {
+    background: linear-gradient(180deg, #d65a3f 0%, #c44a30 100%);
+    color: #fff;
+    height: 56px;
+    display: flex;
+    align-items: center;
+    padding: 0 18px;
+    box-shadow: 0 1px 0 rgba(0,0,0,.05);
+  }
+  .brand {
+    font-size: 18px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    margin-right: 26px;
+    white-space: nowrap;
+  }
+  .nav {
+    display: flex;
+    gap: 4px;
+    flex: 1;
+    flex-wrap: nowrap;
+    overflow: hidden;
+  }
+  .nav a {
+    color: rgba(255,255,255,.85);
+    text-decoration: none;
+    padding: 6px 12px;
+    font-size: 14px;
+    border-radius: 4px;
+    white-space: nowrap;
+    transition: background .15s;
+  }
+  .nav a:hover { background: rgba(255,255,255,.12); color: #fff; }
+  .nav a.active { background: rgba(255,255,255,.18); color: #fff; }
+
+  .top-right { display: flex; align-items: center; gap: 14px; }
+  .search-box {
+    background: rgba(255,255,255,.95);
+    border-radius: 18px;
+    display: flex;
+    align-items: center;
+    padding: 0 12px;
+    height: 30px;
+    width: 180px;
+    color: #555;
+  }
+  .search-box input {
+    border: none; outline: none; background: transparent;
+    flex: 1; font-size: 13px; color: #333; padding: 0 6px;
+  }
+  .icon-btn {
+    width: 28px; height: 28px; border-radius: 50%;
+    background: rgba(255,255,255,.18);
+    display: inline-flex; align-items: center; justify-content: center;
+    cursor: pointer; color: #fff; font-size: 14px;
+  }
+  .avatar {
+    width: 30px; height: 30px; border-radius: 50%;
+    background: #fff; color: #c44a30;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 600;
+  }
+  .user-name { font-size: 14px; }
+  .caret { font-size: 10px; opacity: .8; }
+
+  /* ==== sub nav (tabs under top bar) ==== */
+  .subbar {
+    background: #f6f7f9;
+    border-bottom: 1px solid #e8eaef;
+    padding: 10px 22px 0;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .tab {
+    padding: 8px 4px;
+    font-size: 13px;
+    color: #5b6470;
+    border-bottom: 2px solid transparent;
+    cursor: pointer;
+  }
+  .tab.active {
+    color: #d65a3f;
+    border-bottom-color: #d65a3f;
+    font-weight: 600;
+  }
+  .tab .count {
+    background: #d65a3f;
+    color: #fff;
+    font-size: 11px;
+    padding: 0 5px;
+    border-radius: 8px;
+    margin-left: 4px;
+    line-height: 16px;
+    display: inline-block;
+    min-width: 16px;
+    text-align: center;
+  }
+  .subbar .right { margin-left: auto; padding-bottom: 6px; display: flex; align-items: center; gap: 2px; }
+  .subbar .right > span { color: #98a0ad; margin-left: 8px; font-size: 16px; cursor: pointer; }
+  /* DEMO 场景切换(放在 subbar 右侧) */
+  .subbar .demo-bar {
+    display: flex; align-items: center; gap: 4px;
+    margin-right: 6px;
+    align-self: flex-end;
+    padding-bottom: 8px;
+  }
+  .subbar .demo-bar-label {
+    font-size: 12px; color: #98a0ad; margin-right: 2px;
+  }
+  .subbar .demo-bar-pill {
+    padding: 3px 10px;
+    background: #fff;
+    border: 1px solid #dde0e4;
+    color: #5b6470;
+    border-radius: 12px;
+    font-size: 12px;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all .15s;
+  }
+  .subbar .demo-bar-pill:hover { border-color: #d65a3f; color: #d65a3f; }
+  .subbar .demo-bar-pill.active {
+    background: #d65a3f;
+    border-color: #d65a3f;
+    color: #fff;
+  }
+  .subbar .demo-bar-sep {
+    color: #dde0e4;
+    margin: 0 4px 8px 4px;
+    font-size: 13px;
+    align-self: flex-end;
+  }
+
+  /* ==== page container ==== */
+  .page {
+    padding: 16px 22px 60px;
+    max-width: 1480px;
+    margin: 0 auto;
+  }
+
+  /* ==== cards ==== */
+  .card {
+    background: #fff;
+    border-radius: 6px;
+    box-shadow: 0 1px 3px rgba(0,0,0,.04), 0 0 0 1px rgba(0,0,0,.03);
+    padding: 18px 22px;
+    margin-bottom: 14px;
+    min-width: 0;       /* flex 子项能缩到 0,不被内部内容撑大 */
+    overflow: hidden;   /* 兜底:任何内容溢出都会被裁掉,不会撑开卡片 */
+  }
+  .card-title {
+    font-size: 15px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    border-left: 3px solid #d65a3f;
+    padding-left: 10px;
+    margin-bottom: 14px;
+  }
+  .card-title .hint {
+    font-size: 12px; color: #98a0ad; font-weight: 400; margin-left: 8px;
+  }
+  .card-title .hint a { color: #2563eb; text-decoration: none; }
+
+  /* ==== header summary ==== */
+  .doc-head { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+  .doc-title { flex-shrink: 0; }
+  .doc-actions { flex-shrink: 0; }
+  .doc-title {
+    font-size: 17px; font-weight: 600; color: #1f2329;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .badge {
+    background: #e8f5e9; color: #2e7d32;
+    border: 1px solid #c8e6c9;
+    border-radius: 3px;
+    font-size: 12px;
+    padding: 2px 8px;
+    font-weight: 400;
+  }
+  .doc-meta {
+    flex: 1 1 360px;
+    min-width: 0; /* 让 flex 子项能缩到 0,避免被元信息撑开整张卡片 */
+    display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
+    font-size: 13px; color: #5b6470;
+  }
+  .doc-meta span b { color: #2b2f36; font-weight: 500; }
+  .doc-meta .sep { color: #d0d4da; }
+  .copy-icon { color: #98a0ad; cursor: pointer; font-size: 12px; }
+
+  .doc-actions { display: flex; gap: 8px; }
+  .btn {
+    border: none; cursor: pointer;
+    padding: 6px 14px; font-size: 13px; border-radius: 3px;
+    font-family: inherit;
+  }
+  .btn-outline {
+    background: #fff; color: #2563eb; border: 1px solid #2563eb;
+  }
+  .btn-outline:hover { background: #eff4ff; }
+  .btn-primary {
+    background: #c44a30; color: #fff; border: 1px solid #c44a30;
+  }
+  .btn-primary:hover { background: #b03a23; }
+  .btn-primary:disabled, .btn-disabled {
+    background: #c8ccd2; border-color: #c8ccd2; color: #f5f6f8; cursor: not-allowed;
+  }
+  .btn-disabled-outline {
+    background: #f0f1f3; color: #aab0b8; border: 1px solid #dde0e4;
+    cursor: not-allowed;
+  }
+
+  /* ==== warm tip ==== */
+  .tip {
+    background: #fff7e6;
+    border: 1px solid #ffe0b2;
+    color: #c25b14;
+    border-radius: 4px;
+    padding: 10px 14px;
+    font-size: 13px;
+    line-height: 1.65;
+    margin: 12px 0 16px;
+    word-break: break-word;
+    overflow-wrap: anywhere;
+  }
+  .tip b { color: #c25b14; }
+
+  /* ==== 基本属性 ==== */
+  .kv {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px 28px;
+    font-size: 13px;
+  }
+  .kv-row { display: flex; }
+  .kv-row .k { color: #98a0ad; min-width: 84px; }
+  .kv-row .v { color: #2b2f36; }
+  .summary-right {
+    position: absolute; right: 22px; top: 18px;
+    font-size: 13px;
+  }
+  .summary-right .item { margin-left: 18px; }
+  .summary-right .label { color: #5b6470; }
+  .summary-right .val { color: #d65a3f; font-weight: 600; margin-left: 4px; }
+  .summary-right .val.zero { color: #d65a3f; font-weight: 600; }
+  .card { position: relative; }
+
+  /* ==== 明细表 ==== */
+  .section-head {
+    display: flex; align-items: center; justify-content: space-between;
+    margin: 6px 0 10px;
+  }
+  .section-head .total { color: #5b6470; font-size: 13px; }
+  .section-head .total b { color: #d65a3f; font-weight: 600; margin: 0 2px; }
+  .caret-icon { color: #98a0ad; cursor: pointer; font-size: 14px; }
+
+  table.grid {
+    width: 100%; border-collapse: collapse; font-size: 13px;
+    border: 1px solid #ebeef2;
+    table-layout: fixed; /* 列宽按 CSS 指定,不被内容撑开/压扁 */
+  }
+  table.grid th {
+    background: #fafbfc;
+    color: #5b6470; font-weight: 500;
+    text-align: left;
+    padding: 10px 12px;
+    border-bottom: 1px solid #ebeef2;
+  }
+  table.grid td {
+    padding: 12px;
+    border-bottom: 1px solid #f2f3f5;
+    color: #2b2f36;
+  }
+  table.grid tr:last-child td { border-bottom: none; }
+  table.grid td.num { text-align: right; font-variant-numeric: tabular-nums; }
+  table.grid .row-num {
+    color: #98a0ad; width: 60px; min-width: 60px; text-align: center;
+  }
+  .link {
+    color: #d65a3f;
+    cursor: pointer;
+    text-decoration: none;
+  }
+  .link:hover { text-decoration: underline; }
+
+  /* ==== 费用合计头 ==== */
+  .sec-head-line {
+    display: flex; align-items: center; justify-content: space-between;
+    margin: 4px 0 10px;
+  }
+  .sec-title {
+    font-size: 14px; font-weight: 600; color: #2b2f36;
+  }
+  .sec-meta { font-size: 13px; color: #5b6470; }
+  .sec-meta b { color: #d65a3f; margin: 0 4px; }
+
+  .collapse-bar {
+    display: flex; align-items: center; gap: 8px;
+    padding: 6px 4px;
+    color: #5b6470;
+    font-size: 13px;
+    cursor: pointer;
+  }
+
+  /* ==== footer watermark (decorative) ==== */
+  .ai-fab {
+    position: fixed;
+    bottom: 18px; right: 18px;
+    width: 48px; height: 48px;
+    border-radius: 50%;
+    background: linear-gradient(135deg,#2563eb 0%, #4338ca 100%);
+    color: #fff;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 700; letter-spacing: 0.5px;
+    box-shadow: 0 8px 20px rgba(37, 99, 235, 0.45);
+    cursor: pointer;
+    z-index: 99;
+    text-align: center; line-height: 1.1;
+    flex-direction: column;
+  }
+  .ai-fab b { font-size: 14px; }
+
+  /* small util */
+  .row-flex { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .grow { flex: 1; }
+  .right { text-align: right; }
+  .gray { color: #98a0ad; }
+  .orange { color: #d65a3f; }
+  .mt8 { margin-top: 8px; }
+  .dashed-top {
+    border-top: 1px dashed #ebeef2;
+    padding-top: 10px;
+  }
+</style>
+</head>
+<body>
+
+<div class="stage">
+  <!-- top brand bar -->
+  <div class="topbar">
+    <span class="brand">四川大学华西医院智慧财务服务平台</span>
+    <nav class="nav">
+      <a class="active">控制台</a>
+      <a>基础信息</a>
+      <a>预算管理</a>
+      <a>综合收费</a>
+      <a>数电发票</a>
+      <a>凭证中心</a>
+      <a>电子凭证</a>
+      <a>采购协同</a>
+      <a>进项管理</a>
+      <a>别名信息</a>
+      <a>归档管理</a>
+      <a>凭证模型管理</a>
+      <a>数据监控</a>
+    </nav>
+    <div class="top-right">
+      <div class="search-box">
+        <input type="text" placeholder="搜索功能，菜单"/>
+      </div>
+      <span class="avatar">郑</span>
+      <span class="user-name">郑淑凡</span>
+      <span class="caret">▾</span>
+    </div>
+  </div>
+
+  <!-- sub nav -->
+  <div class="subbar">
+    <span class="tab">我的审批<span class="count">4</span></span>
+    <span class="tab active">报销单据详情</span>
+    <div class="right">
+      <div class="demo-bar" title="DEMO 切换：模拟不同审批结果">
+        <span class="demo-bar-label">场景:</span>
+        <button type="button" class="demo-bar-pill active" data-mode="success">成功</button>
+        <button type="button" class="demo-bar-pill" data-mode="partial">部分成功</button>
+        <button type="button" class="demo-bar-pill" data-mode="fail">失败</button>
+      </div>
+      <span class="demo-bar-sep">|</span>
+      <span>‹</span>
+      <span>›</span>
+      <span>↻</span>
+    </div>
+  </div>
+
+  <!-- page content -->
+  <div class="page">
+
+    <!-- 劳务费报销卡 -->
+    <div class="card">
+      <div class="doc-head">
+        <div class="doc-title">
+          劳务费报销
+          <span class="badge">已提交</span>
+        </div>
+        <div class="doc-meta">
+          <span>业务类型: <b>劳务费报销</b></span>
+          <span class="sep">|</span>
+          <span>单据编号: <b>LWF2025120100000010</b> <span class="copy-icon">📋</span></span>
+          <span class="sep">|</span>
+          <span>申请日期: <b>2025-12-01</b></span>
+          <span class="sep">|</span>
+          <span>申请人: <b>测试人员</b></span>
+          <span class="sep">|</span>
+          <span>所属部门: <b>非手术科室</b></span>
+        </div>
+        <div class="doc-actions">
+          <button class="btn btn-outline" id="btn-verify">人员核验并计税</button>
+          <button class="btn btn-outline" id="btn-reject">审批驳回</button>
+          <button class="btn btn-outline" id="btn-withdraw" style="display:none;">撤回</button>
+          <button class="btn btn-outline" id="btn-print">打印单据</button>
+          <!-- 审批通过按钮默认隐藏,「完成计税并审批」后才出现 -->
+          <button class="btn btn-primary" id="btn-approve-final" style="display:none;">审批通过</button>
+        </div>
+      </div>
+
+      <div class="tip">
+        <b>温馨提示：</b>1.办理劳务费报销，请先通过本系统填写劳务费发放表单后完成附件添加 2.劳务费报销的收款信息请以智能填单的结果为准，切勿擅自调整，避免影响费用发放
+      </div>
+
+      <!-- 基本属性 -->
+      <div class="card-title">基本属性 <span class="hint">填单有疑问？查看<a href="#">填单步骤</a></span></div>
+      <div class="summary-right" style="top:80px;">
+        <span class="item"><span class="label">报销金额:</span><span class="val">200.00</span></span>
+        <span class="item"><span class="label">冲销金额:</span><span class="val zero">0.00</span></span>
+        <span class="item"><span class="label">实付金额:</span><span class="val">200.00</span></span>
+      </div>
+      <div class="kv">
+        <div class="kv-row"><span class="k">报销人员:</span><span class="v">测试人员</span></div>
+        <div class="kv-row"><span class="k">费用类型:</span><span class="v">劳务费报销</span></div>
+        <div class="kv-row"><span class="k">申请事由:</span><span class="v">&nbsp;</span></div>
+      </div>
+    </div>
+
+    <!-- 费用明细 -->
+    <div class="card">
+      <div class="card-title">费用明细</div>
+      <div class="row-flex" style="justify-content:space-between;">
+        <div class="sec-title">劳务费</div>
+        <div class="sec-meta">凭证数量: <b>0</b>张发票，<b>1</b>张附件；费用小计：<b>200.00</b> 元</div>
+      </div>
+      <table class="grid" style="margin-top:10px;">
+        <thead>
+          <tr>
+            <th class="row-num">序号</th>
+            <th>支出项目</th>
+            <th>劳务费发放类型</th>
+            <th>发放金额</th>
+            <th>备注</th>
+            <th class="num">报销金额</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="row-num">1</td>
+            <td>院外一般劳务费</td>
+            <td>院外</td>
+            <td>200.00</td>
+            <td></td>
+            <td class="num">200.00</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- 预算项目 -->
+    <div class="card">
+      <div class="card-title">预算项目</div>
+      <div class="row-flex" style="justify-content:space-between;">
+        <div></div>
+        <div class="sec-meta">小计：<b>200.00</b> 元</div>
+      </div>
+      <table class="grid" style="margin-top:10px;">
+        <thead>
+          <tr>
+            <th class="row-num">序号</th>
+            <th>预算项目名称</th>
+            <th>预算项目编码</th>
+            <th>归口科室</th>
+            <th>预算科室</th>
+            <th class="num">预算余额</th>
+            <th class="num">预算总额</th>
+            <th class="num">本次占用金额</th>
+            <th>操作</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="row-num">1</td>
+            <td>低值易耗品</td>
+            <td>50101010101</td>
+            <td>肾脏内科</td>
+            <td>骨科一党支部</td>
+            <td class="num">0</td>
+            <td class="num"></td>
+            <td class="num">200.00</td>
+            <td><a class="link">查看项目</a></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- 收款信息 -->
+    <div class="card">
+      <div class="card-title">收款信息（请核对收款信息是否准确）</div>
+      <div class="row-flex" style="justify-content:flex-end;">
+        <div class="sec-meta">小计：报销金额合计：<b>200.00</b> 元 实付金额合计：<b>200.00</b> 元</div>
+      </div>
+      <div style="height:120px; display:flex; align-items:center; justify-content:center; color:#98a0ad; font-size:13px; margin-top:8px;">
+        （原型底部未截取 · 工具栏 🛠 展开后可在此继续编辑）
+      </div>
+    </div>
+
+  </div>
+
+  <!-- fab -->
+  <div class="ai-fab"><b>AI</b><span>助手</span></div>
+</div>
+
+<!-- 审批意见弹窗（.stage 之外，工具栏不拦截其样式与事件） -->
+<style id="approve-modal-styles">
+#approve-mask {
+  position: fixed; inset: 0;
+  background: rgba(15, 23, 42, 0.45);
+  z-index: 9000;
+  display: none;
+  align-items: center; justify-content: center;
+}
+#approve-mask.show { display: flex; }
+#approve-mask .modal {
+  background: #fff;
+  border-radius: 6px;
+  width: 460px;
+  max-width: 92vw;
+  padding: 20px 24px 18px;
+  box-shadow: 0 14px 40px rgba(0,0,0,0.22);
+  font-size: 13px;
+  color: #2b2f36;
+}
+#approve-mask .modal-head {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-bottom: 16px;
+}
+#approve-mask .modal-title {
+  font-size: 15px; font-weight: 600; color: #1f2329;
+}
+#approve-mask .modal-close {
+  background: transparent; border: none; cursor: pointer;
+  font-size: 18px; color: #98a0ad; padding: 0; line-height: 1;
+}
+#approve-mask .modal-close:hover { color: #5b6470; }
+#approve-mask .field { display: flex; gap: 8px; align-items: flex-start; }
+#approve-mask .field label {
+  color: #2b2f36; flex-shrink: 0; min-width: 64px; padding-top: 7px;
+}
+#approve-mask textarea {
+  flex: 1; min-height: 90px; resize: vertical;
+  border: 1px solid #dde0e4; border-radius: 4px;
+  padding: 8px 10px; font: inherit; outline: none;
+  color: #2b2f36;
+}
+#approve-mask textarea:focus { border-color: #d65a3f; }
+#approve-mask .quick-row {
+  display: flex; gap: 8px; flex-wrap: wrap;
+  margin-top: 10px;
+}
+#approve-mask .quick-chip {
+  background: #fdecea; border: 1px solid #f0a899;
+  color: #c44a30; border-radius: 3px;
+  padding: 4px 12px; font-size: 12px;
+  cursor: pointer; font-family: inherit;
+  max-width: 130px; overflow: hidden;
+  text-overflow: ellipsis; white-space: nowrap;
+}
+#approve-mask .quick-chip:hover { background: #fad5cf; border-color: #d65a3f; }
+#approve-mask .config-link {
+  display: block; text-align: left;
+  color: #d65a3f; font-size: 12px;
+  margin: 10px 0 18px; cursor: pointer;
+  text-decoration: none;
+}
+#approve-mask .config-link:hover { text-decoration: underline; }
+#approve-mask .modal-foot {
+  display: flex; align-items: center; justify-content: space-between;
+}
+#approve-mask .modal-foot .left {
+  display: flex; align-items: center; gap: 8px;
+  font-size: 13px; color: #2b2f36;
+}
+#approve-mask .modal-foot .left input[type=checkbox] {
+  width: 14px; height: 14px; accent-color: #d65a3f; cursor: pointer;
+}
+#approve-mask .modal-foot .right { display: flex; gap: 8px; }
+#approve-mask .btn-cancel {
+  background: #f5f6f8; color: #2b2f36;
+  border: 1px solid #dde0e4;
+  padding: 6px 18px; border-radius: 3px;
+  cursor: pointer; font: inherit;
+}
+#approve-mask .btn-cancel:hover { background: #ebeef2; }
+#approve-mask .btn-ok {
+  background: #c44a30; color: #fff;
+  border: 1px solid #c44a30;
+  padding: 6px 18px; border-radius: 3px;
+  cursor: pointer; font: inherit;
+}
+#approve-mask .btn-ok:hover { background: #a83a23; border-color: #a83a23; }
+@keyframes approve-spin { to { transform: rotate(360deg); } }
+#approve-mask .spinner {
+  display: inline-block; width: 22px; height: 22px;
+  border: 2px solid #f3d5cf;
+  border-top-color: #c44a30;
+  border-radius: 50%;
+  animation: approve-spin 0.9s linear infinite;
+  vertical-align: middle;
+}
+#approve-mask .loading-pane {
+  text-align: center;
+  padding: 36px 10px 30px;
+}
+#approve-mask .loading-text {
+  margin-top: 14px;
+  color: #5b6470;
+  font-size: 13px;
+}
+
+/* ============================================================
+   人员核验弹窗（第一步）
+   ============================================================ */
+#verify-mask {
+  position: fixed; inset: 0;
+  background: rgba(15, 23, 42, 0.45);
+  z-index: 9050;
+  display: none;
+  align-items: center; justify-content: center;
+}
+#verify-mask.show { display: flex; }
+#verify-mask .modal {
+  background: #fff;
+  border-radius: 6px;
+  width: 1100px;
+  max-width: 96vw;
+  max-height: 88vh;
+  padding: 20px 24px 18px;
+  box-shadow: 0 14px 40px rgba(0,0,0,0.22);
+  font-size: 13px;
+  color: #2b2f36;
+  display: flex; flex-direction: column;
+}
+#verify-mask .modal-head {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-bottom: 12px;
+}
+#verify-mask .modal-title {
+  font-size: 16px; font-weight: 600; color: #1f2329;
+}
+#verify-mask .modal-close {
+  background: transparent; border: none; cursor: pointer;
+  font-size: 18px; color: #98a0ad; padding: 0; line-height: 1;
+}
+#verify-mask .modal-close:hover { color: #5b6470; }
+#verify-mask .section-title {
+  font-size: 13px; font-weight: 600; color: #2563eb;
+  border-left: 3px solid #2563eb;
+  padding-left: 8px;
+  margin: 4px 0 12px;
+}
+#verify-mask .base-info {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px 28px;
+  margin-bottom: 16px;
+}
+#verify-mask .base-info .field {
+  display: flex; align-items: center; gap: 10px;
+}
+#verify-mask .base-info .label {
+  color: #5b6470; min-width: 84px;
+  white-space: nowrap;
+}
+#verify-mask .base-info .label.required::before {
+  content: "* "; color: #d65a3f;
+}
+#verify-mask .base-info .control {
+  flex: 1;
+  border: 1px solid #dde0e4;
+  border-radius: 4px;
+  padding: 6px 10px;
+  background: #fafbfc;
+  font: inherit;
+  color: #2b2f36;
+  display: flex; align-items: center; justify-content: space-between;
+  min-height: 30px;
+}
+#verify-mask .base-info .control .icon {
+  color: #98a0ad; font-size: 14px; cursor: pointer;
+}
+#verify-mask .table-wrap {
+  overflow: auto;
+  max-height: 460px;
+  border: 1px solid #ebeef2;
+  border-radius: 4px;
+}
+#verify-mask table.grid {
+  width: 100%;
+  min-width: 1300px;
+  border-collapse: collapse;
+  font-size: 12px;
+  table-layout: auto !important; /* 覆盖全局 fixed,让列宽按内容自适应 */
+}
+#verify-mask table.grid thead th {
+  background: #fafbfc;
+  color: #5b6470;
+  font-weight: 500;
+  text-align: left;
+  padding: 9px 8px;
+  border-bottom: 1px solid #ebeef2;
+  white-space: nowrap;
+  position: sticky;
+  top: 0;
+  z-index: 3;
+}
+/* 序号列 */
+#verify-mask table.grid th.row-num,
+#verify-mask table.grid td.row-num-cell {
+  width: 50px; min-width: 50px; text-align: center;
+}
+/* 表头横排显示(原本竖排,已改回):th.vert 走默认横排样式,span.vt 内联展示 */
+#verify-mask table.grid thead th.vert {
+  height: auto;
+  min-width: 0;
+  padding: 9px 8px;
+  vertical-align: middle;
+  text-align: left;
+}
+#verify-mask table.grid thead th.vert .vt {
+  display: inline;
+  font-size: 12px;
+  color: #5b6470;
+  font-weight: 500;
+  line-height: normal;
+  letter-spacing: 0;
+  white-space: nowrap;
+}
+#verify-mask table.grid td {
+  padding: 9px 8px;
+  border-bottom: 1px solid #f2f3f5;
+  color: #2b2f36;
+  white-space: nowrap;
+}
+#verify-mask table.grid tr:last-child td { border-bottom: none; }
+#verify-mask .ok-tag {
+  display: inline-block;
+  background: #e8f5e9; color: #2e7d32;
+  border: 1px solid #c8e6c9;
+  border-radius: 3px;
+  padding: 1px 8px;
+  font-size: 11px;
+  white-space: nowrap;
+}
+/* 核验不通过的徽章(红底,跟计税失败一致) */
+#verify-mask .fail-tag {
+  display: inline-block;
+  background: #fdecea; color: #c44a30;
+  border: 1px solid #f0a899;
+  border-radius: 3px;
+  padding: 1px 8px;
+  font-size: 11px;
+  white-space: nowrap;
+}
+/* 确认并计税按钮置灰(有核验不通过的明细时) */
+#verify-mask .btn-ok:disabled,
+#verify-mask .btn-ok.btn-disabled {
+  background: #c8ccd2 !important;
+  border-color: #c8ccd2 !important;
+  color: #f5f6f8 !important;
+  cursor: not-allowed;
+}
+#verify-mask .row-num-cell {
+  color: #98a0ad; text-align: center; width: 50px;
+}
+#verify-mask .ops a {
+  color: #2563eb;
+  text-decoration: none;
+}
+#verify-mask .ops a:hover { text-decoration: underline; }
+/* 标记为不发放后,按钮变为"撤销标记"(绿色,提示用户当前已标记) */
+#verify-mask .ops a.verify-ops-marked {
+  color: #2e7d32 !important;
+  cursor: pointer;
+}
+/* 标记为不发放后的"不发放"徽章 */
+#verify-mask .marked-no-pay {
+  display: inline-block;
+  background: #f3f4f6;
+  color: #5b6470;
+  border: 1px solid #dde0e4;
+  border-radius: 3px;
+  padding: 1px 8px;
+  font-size: 11px;
+  white-space: nowrap;
+}
+/* 操作列冻结在右侧 */
+#verify-mask th.ops-col,
+#verify-mask td.ops-cell {
+  position: sticky;
+  right: 0;
+  background: #fff;
+  z-index: 1;
+  box-shadow: -2px 0 4px rgba(0,0,0,0.04);
+  width: 130px; min-width: 130px;
+}
+#verify-mask th.ops-col {
+  background: #fafbfc;
+  z-index: 2;
+  font-weight: 500;
+  color: #5b6470;
+}
+#verify-mask tfoot td {
+  background: #fafbfc;
+  font-weight: 500;
+  padding: 10px 8px;
+  border-top: 1px solid #ebeef2;
+}
+#verify-mask .total-label {
+  color: #5b6470; text-align: right; padding-right: 12px;
+}
+#verify-mask .total-val {
+  color: #2b2f36; text-align: right;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+#verify-mask .modal-foot {
+  display: flex; align-items: center; justify-content: flex-end;
+  gap: 8px;
+  margin-top: 14px;
+}
+#verify-mask .btn-cancel {
+  background: #f5f6f8; color: #2b2f36;
+  border: 1px solid #dde0e4;
+  padding: 6px 18px; border-radius: 3px;
+  cursor: pointer; font: inherit;
+}
+#verify-mask .btn-cancel:hover { background: #ebeef2; }
+#verify-mask .btn-ok {
+  background: #2563eb; color: #fff;
+  border: 1px solid #2563eb;
+  padding: 6px 18px; border-radius: 3px;
+  cursor: pointer; font: inherit;
+}
+#verify-mask .btn-ok:hover { background: #1d4ed8; border-color: #1d4ed8; }
+#verify-mask .btn-verify {
+  background: #fff; color: #2563eb;
+  border: 1px solid #2563eb;
+  padding: 6px 18px; border-radius: 3px;
+  cursor: pointer; font: inherit;
+}
+#verify-mask .btn-verify:hover { background: #eff4ff; }
+
+/* ============================================================
+   计税结果弹窗（失败）
+   ============================================================ */
+#result-fail-mask {
+  position: fixed; inset: 0;
+  background: rgba(15, 23, 42, 0.45);
+  z-index: 9050;
+  display: none;
+  align-items: center; justify-content: center;
+}
+#result-fail-mask.show { display: flex; }
+#result-fail-mask .modal {
+  background: #fff;
+  border-radius: 6px;
+  width: 1100px;
+  max-width: 96vw;
+  max-height: 86vh;
+  padding: 20px 24px 18px;
+  box-shadow: 0 14px 40px rgba(0,0,0,0.22);
+  font-size: 13px;
+  color: #2b2f36;
+  display: flex; flex-direction: column;
+}
+#result-fail-mask .modal-head {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-bottom: 14px;
+}
+#result-fail-mask .modal-title {
+  font-size: 16px; font-weight: 600; color: #c44a30;
+}
+#result-fail-mask .modal-close {
+  background: transparent; border: none; cursor: pointer;
+  font-size: 18px; color: #98a0ad; padding: 0; line-height: 1;
+}
+#result-fail-mask .modal-close:hover { color: #5b6470; }
+#result-fail-mask .fail-hint {
+  background: #fdecea;
+  border: 1px solid #f0a899;
+  color: #c44a30;
+  border-radius: 4px;
+  padding: 8px 12px;
+  margin-bottom: 12px;
+  font-size: 13px;
+}
+#result-fail-mask .fail-hint b { color: #c44a30; margin: 0 2px; font-weight: 600; }
+#result-fail-mask .table-wrap {
+  overflow: auto;
+  height: 420px;       /* 固定高度 → 表体超出后内部滚动 */
+  border: 1px solid #ebeef2;
+  border-radius: 4px;
+}
+/* thead 在容器内顶端固定,纵向滚动时表头不消失 */
+#result-fail-mask table.grid thead th {
+  position: sticky;
+  top: 0;
+  background: #fafbfc;
+  z-index: 3;
+}
+/* 计税成功状态徽章 */
+#result-fail-mask .status-tag.ok {
+  background: #e8f5e9; color: #2e7d32; border-color: #c8e6c9;
+}
+/* 标记为不发放后状态徽章（灰色,表示不再发放） */
+#result-fail-mask .status-tag.marked-no-pay {
+  background: #f3f4f6; color: #5b6470; border-color: #dde0e4;
+}
+/* 已标记成功的"标记为不发放"按钮(绿色,锁定不可再点) */
+#result-fail-mask .ops a.ops-marked {
+  color: #2e7d32 !important;
+  cursor: default;
+  text-decoration: none;
+}
+#result-fail-mask table.grid {
+  width: 100%;
+  min-width: 2200px;       /* 与 colgroup 列宽总和匹配,确保所有列都能完整放下 */
+  border-collapse: collapse;
+  font-size: 12px;
+  /* table-layout 用 auto,让 sticky right/left 正常工作;colgroup 作为列宽参考 */
+}
+#result-fail-mask table.grid th {
+  background: #fafbfc;
+  color: #5b6470; font-weight: 500;
+  text-align: left;
+  padding: 9px 8px;
+  border-bottom: 1px solid #ebeef2;
+  white-space: nowrap;
+}
+#result-fail-mask table.grid td {
+  padding: 9px 8px;
+  border-bottom: 1px solid #f2f3f5;
+  color: #2b2f36;
+  white-space: nowrap;
+  /* 内容完整显示:不截断,长内容走横向滚动条 */
+  max-width: none;
+  overflow: visible;
+  text-overflow: clip;
+}
+#result-fail-mask table.grid tr:last-child td { border-bottom: none; }
+#result-fail-mask .status-tag {
+  display: inline-block;
+  background: #fdecea; color: #c44a30;
+  border: 1px solid #f0a899;
+  border-radius: 3px;
+  padding: 1px 8px;
+  font-size: 11px;
+  white-space: nowrap;
+}
+#result-fail-mask .row-num {
+  color: #98a0ad; text-align: center; /* width 由 colgroup 决定 */
+}
+#result-fail-mask .ops a {
+  color: #c44a30;
+  text-decoration: none;
+  margin-right: 6px;
+}
+#result-fail-mask .ops a:hover { text-decoration: underline; }
+#result-fail-mask .ops a:last-child { margin-right: 0; }
+#result-fail-mask .modal-foot {
+  display: flex; align-items: center; justify-content: flex-end;
+  gap: 8px;
+  margin-top: 14px;
+}
+#result-fail-mask .btn-cancel {
+  background: #f5f6f8; color: #2b2f36;
+  border: 1px solid #dde0e4;
+  padding: 6px 18px; border-radius: 3px;
+  cursor: pointer; font: inherit;
+}
+#result-fail-mask .btn-cancel:hover { background: #ebeef2; }
+#result-fail-mask .btn-ok {
+  background: #c44a30; color: #fff;
+  border: 1px solid #c44a30;
+  padding: 6px 18px; border-radius: 3px;
+  cursor: pointer; font: inherit;
+}
+#result-fail-mask .btn-ok:hover { background: #a83a23; border-color: #a83a23; }
+/* 置灰:存在"计税失败 且 未标记为不发放"的明细时 */
+#result-fail-mask .btn-ok:disabled,
+#result-fail-mask .btn-ok.btn-disabled {
+  background: #c8ccd2 !important;
+  border-color: #c8ccd2 !important;
+  color: #f5f6f8 !important;
+  cursor: not-allowed;
+}
+#result-fail-mask .btn-ok:disabled:hover,
+#result-fail-mask .btn-ok.btn-disabled:hover {
+  background: #c8ccd2 !important;
+  border-color: #c8ccd2 !important;
+}
+
+/* ============================================================
+   success-mode：审批成功 / 全成功 配色变体（绿色）
+   ============================================================ */
+#result-fail-mask.success-mode .modal-title { color: #2e7d32; }
+#result-fail-mask.success-mode .modal-title::before {
+  content: "✓ ";
+  font-weight: 700;
+}
+#result-fail-mask.success-mode .fail-hint {
+  background: #e8f5e9;
+  border-color: #c8e6c9;
+  color: #2e7d32;
+}
+#result-fail-mask.success-mode .fail-hint b { color: #2e7d32; }
+#result-fail-mask.success-mode .btn-ok {
+  background: #2e7d32;
+  border-color: #2e7d32;
+}
+#result-fail-mask.success-mode .btn-ok:hover {
+  background: #247626;
+  border-color: #247626;
+}
+/* success 模式下没有操作按钮,操作列收窄(只显示"操作"表头占位) */
+#result-fail-mask.success-mode col[data-ops-col] {
+  width: 60px !important; /* 覆盖 col 上的 inline style="width:180px" */
+}
+#result-fail-mask.success-mode th.ops-col,
+#result-fail-mask.success-mode td.ops-cell {
+  width: 60px !important;
+  min-width: 60px !important;
+}
+
+/* 操作列冻结：横向滚动时钉在最右边 */
+#result-fail-mask th.ops-col,
+#result-fail-mask td.ops-cell {
+  position: sticky;
+  right: 0;
+  background: #fff;
+  z-index: 4;              /* 高于 thead 的 z-index:3,避免被表头遮挡 */
+  box-shadow: -2px 0 4px rgba(0,0,0,0.04);
+  /* 操作列内容必须完整展示,不省略隐藏 */
+  width: 180px;            /* 刚好放下 3 个按钮 + 间距(原 220px 太宽) */
+  min-width: 180px;
+  max-width: none;
+  overflow: visible;
+  text-overflow: clip;
+  white-space: nowrap;
+}
+#result-fail-mask th.ops-col {
+  background: #fafbfc;
+  z-index: 5;              /* 表头操作列要高于 thead 容器 */
+}
+</style>
+
+<div id="approve-mask" role="dialog" aria-modal="true" aria-label="审批意见">
+  <div class="modal">
+    <div id="approve-form">
+      <div class="modal-head">
+        <div class="modal-title">审批意见</div>
+        <button class="modal-close" id="approve-close" aria-label="关闭">×</button>
+      </div>
+      <div class="field">
+        <label>审批意见:</label>
+        <textarea id="approve-text" placeholder="同意"></textarea>
+      </div>
+      <div class="quick-row" style="margin-left: 72px;">
+        <button class="quick-chip" data-quick="21二代去...">21二代去...</button>
+        <button class="quick-chip" data-quick="测试测试...">测试测试...</button>
+        <button class="quick-chip" data-quick="ADAD无...">ADAD无...</button>
+      </div>
+      <a class="config-link" id="approve-config" style="margin-left: 72px;">配置常用通过原因</a>
+      <div class="modal-foot" style="margin-top: 6px;">
+        <span style="color:#98a0ad; font-size:12px;">
+          当前场景: <b id="modal-current-mode" style="color:#d65a3f;">成功</b>
+          <span style="color:#c8ccd2; margin-left:4px;">(顶部导航栏右侧可切换)</span>
+        </span>
+        <div class="right">
+          <button class="btn-cancel" id="approve-cancel">取消</button>
+          <button class="btn-ok" id="approve-ok">确定</button>
+        </div>
+      </div>
+    </div>
+    <div id="approve-loading" class="loading-pane" style="display:none;">
+      <span class="spinner"></span>
+      <div class="loading-text">计税中，请稍等…</div>
+    </div>
+  </div>
+</div>
+
+<!-- 人员核验弹窗（第一步：先核验，通过后进入第二步计税） -->
+<div id="verify-mask" role="dialog" aria-modal="true" aria-label="发放表信息核对">
+  <div class="modal">
+    <div class="modal-head">
+      <div class="modal-title">人员核验</div>
+      <button class="modal-close" id="verify-close" aria-label="关闭">×</button>
+    </div>
+
+    <div class="section-title">基础信息</div>
+    <div class="base-info">
+      <div class="field"><span class="label">发放表单号:</span><span class="control">YNLWFS00001162</span></div>
+      <div class="field"><span class="label">报销单号:</span><span class="control">xmlwf20260803000002</span></div>
+      <div class="field"><span class="label">项目编码:</span><span class="control">JH2025213<span class="icon">⏷</span></span></div>
+    </div>
+
+    <div class="section-title">发放表信息</div>
+    <div class="table-wrap">
+      <table class="grid">
+        <thead>
+          <tr>
+            <th class="row-num"><span class="vt">序号</span></th>
+            <th class="vert"><span class="vt">发放编码</span></th>
+            <th class="vert"><span class="vt">发放状态</span></th>
+            <th class="vert"><span class="vt">劳务费类型</span></th>
+            <th class="vert"><span class="vt">姓名</span></th>
+            <th class="vert"><span class="vt">胸牌号</span></th>
+            <th class="vert"><span class="vt">核对结果</span></th>
+            <th class="vert"><span class="vt">原因</span></th>
+            <th class="vert"><span class="vt">税前金额</span></th>
+            <th class="vert"><span class="vt">摘要</span></th>
+            <th class="vert"><span class="vt">服务时间</span></th>
+            <th class="vert"><span class="vt">电话号码</span></th>
+            <th class="ops-col"><span class="vt">操作</span></th>
+          </tr>
+        </thead>
+        <tbody id="verify-tbody"></tbody>
+        <tfoot>
+          <tr>
+            <td class="total-label">合计</td>
+            <td colspan="7"></td>
+            <td class="total-val" id="verify-total">0.00</td>
+            <td colspan="3"></td>
+            <td></td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+    <div class="modal-foot">
+      <button class="btn-cancel" id="verify-cancel">取消</button>
+      <button class="btn-verify" id="verify-recheck">重新核验人员</button>
+      <button class="btn-ok" id="verify-ok">确认并计税</button>
+    </div>
+  </div>
+</div>
+
+<!-- 计税失败结果弹窗（仅失败明细） -->
+<div id="result-fail-mask" role="dialog" aria-modal="true" aria-label="计税结果">
+  <div class="modal">
+    <div class="modal-head">
+      <div class="modal-title" id="result-title">审批未成功，计税失败</div>
+      <button class="modal-close" id="result-fail-close" aria-label="关闭">×</button>
+    </div>
+    <div class="fail-hint" id="result-hint">
+      本次计税共 <b>9</b> 条，其中成功 <b style="color:#2e7d32;">7</b> 条、失败 <b>2</b> 条。失败明细已高亮，请核对失败原因后重新发起审批。
+    </div>
+    <div class="table-wrap">
+      <table class="grid">
+        <colgroup>
+          <col style="width: 50px"><!-- 1 序号 -->
+          <col style="width: 90px"><!-- 2 状态 -->
+          <col style="width: 240px"><!-- 3 计税失败原因 -->
+          <col style="width: 100px"><!-- 4 计税月份 -->
+          <col style="width: 100px"><!-- 5 劳务费类型 -->
+          <col style="width: 80px"><!-- 6 姓名 -->
+          <col style="width: 100px"><!-- 7 原始金额 -->
+          <col style="width: 90px"><!-- 8 税额 -->
+          <col style="width: 100px"><!-- 9 税后金额 -->
+          <col style="width: 120px"><!-- 10 电话号码 -->
+          <col style="width: 160px"><!-- 11 银行子号 -->
+          <col style="width: 120px"><!-- 12 开户行 -->
+          <col style="width: 100px"><!-- 13 证件类型 -->
+          <col style="width: 200px"><!-- 14 证件号码 -->
+          <col style="width: 60px"><!-- 15 国籍 -->
+          <col style="width: 50px"><!-- 16 性别 -->
+          <col style="width: 100px"><!-- 17 出生日期 -->
+          <col style="width: 50px"><!-- 18 备用 -->
+          <col style="width: 80px"><!-- 19 核对人 -->
+          <col data-ops-col style="width: 180px"><!-- 20 操作 -->
+        </colgroup>
+        <thead>
+          <tr>
+            <th class="row-num">序号</th>
+            <th>状态</th>
+            <th>计税失败原因</th>
+            <th>计税月份</th>
+            <th>劳务费类型</th>
+            <th>姓名</th>
+            <th>原始金额</th>
+            <th>税额</th>
+            <th>税后金额</th>
+            <th>电话号码</th>
+            <th>银行子号</th>
+            <th>开户行</th>
+            <th>证件类型</th>
+            <th>证件号码</th>
+            <th>国籍</th>
+            <th>性别</th>
+            <th>出生日期</th>
+            <th>备用</th>
+            <th>核对人</th>
+            <th class="ops-col">操作</th>
+          </tr>
+        </thead>
+        <tbody id="result-tbody"></tbody>
+      </table>
+    </div>
+    <div class="modal-foot">
+      <button class="btn-cancel" id="result-fail-cancel">上一步</button>
+      <button class="btn-ok" id="result-fail-ok">完成计税并审批</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  var approveFinalBtn = document.getElementById('btn-approve-final');
+  var withdrawBtn     = document.getElementById('btn-withdraw');
+  var mask        = document.getElementById('approve-mask');
+  var closeBtn    = document.getElementById('approve-close');
+  var cancelBtn   = document.getElementById('approve-cancel');
+  var okBtn       = document.getElementById('approve-ok');
+  var configLink  = document.getElementById('approve-config');
+  var textarea    = document.getElementById('approve-text');
+  var formPane    = document.getElementById('approve-form');
+  var loadingPane = document.getElementById('approve-loading');
+  var chips       = document.querySelectorAll('#approve-mask .quick-chip');
+  var failMask    = document.getElementById('result-fail-mask');
+  var failClose   = document.getElementById('result-fail-close');
+  var failCancel  = document.getElementById('result-fail-cancel');
+  var failOk      = document.getElementById('result-fail-ok');
+  // ===== 人员核验(第一步) =====
+  var verifyMask    = document.getElementById('verify-mask');
+  var verifyClose   = document.getElementById('verify-close');
+  var verifyCancel  = document.getElementById('verify-cancel');
+  var verifyRecheck = document.getElementById('verify-recheck');
+  var verifyOk      = document.getElementById('verify-ok');
+  var verifyTbody   = document.getElementById('verify-tbody');
+  var verifyTotalEl = document.getElementById('verify-total');
+  var demoPills   = document.querySelectorAll('.subbar .demo-bar-pill');
+  var modalModeLabel = document.getElementById('modal-current-mode');
+  var resultTitle = document.getElementById('result-title');
+  var resultHint  = document.getElementById('result-hint');
+  var resultTbody = document.getElementById('result-tbody');
+  // 当前计税弹窗的 rows(handleOpsAction 修改 markedNoPay 后要触发动态重算)
+  var currentRows = [];
+  if (!mask) return;
+
+  // ======================== DEMO 模式 ========================
+  // 由 subbar 右侧的 3 个 pill 切换;决定 submitApprove 后弹哪种结果弹窗
+  var currentDemoMode = 'success';
+  var demoLabelMap = { success: '成功', partial: '部分成功', fail: '失败' };
+  demoPills.forEach(function (p) {
+    p.addEventListener('click', function (e) {
+      e.preventDefault();
+      e.stopPropagation();
+      demoPills.forEach(function (x) { x.classList.remove('active'); });
+      p.classList.add('active');
+      currentDemoMode = p.dataset.mode || 'success';
+      if (modalModeLabel) modalModeLabel.textContent = demoLabelMap[currentDemoMode] || currentDemoMode;
+    });
+  });
+  // 初始化 modal 内"当前场景"标签
+  if (modalModeLabel) modalModeLabel.textContent = demoLabelMap[currentDemoMode];
+
+  // ======================== 数据 ========================
+  // 混合:4 成功 + 2 失败 (与人员核验弹窗 6 条同名,idx 1-6)
+  var dataMIX = [
+    { fail:true,  idx:1, name:'谢宇杰', type:'一般劳务费', month:'', raw:'3,600.00', tax:'-', net:'-', phone:'13610375329', bank_no:'2024324025100', bank_name:'中国工商银行', id_type:'居民身份证', id_no:'510101199003078891', country:'中国', gender:'女', birth:'1990-03-07', reason:'身份证号与公安系统不一致', checker:'跳振凡' },
+    { fail:true,  idx:2, name:'薛萌萌', type:'奖励', month:'', raw:'3,600.00', tax:'-', net:'-', phone:'17882083707', bank_no:'2023324020110', bank_name:'中国工商银行', id_type:'居民身份证', id_no:'510101199203125422', country:'中国', gender:'男', birth:'1992-03-12', reason:'银行子号不存在', checker:'跳振凡' },
+    { fail:false, idx:3, name:'陈梓佳', type:'劳务费补偿', month:'2026-05', raw:'3,600.00', tax:'360.00', net:'3,240.00', phone:'19973646870', bank_no:'2019181620226', bank_name:'中国工商银行', id_type:'居民身份证', id_no:'510101198805063319', country:'中国', gender:'女', birth:'1988-05-06', reason:'', checker:'跳振凡' },
+    { fail:false, idx:4, name:'李国盛', type:'专家咨询费', month:'2026-05', raw:'3,600.00', tax:'360.00', net:'3,240.00', phone:'15777799355', bank_no:'2025324025333', bank_name:'中国工商银行', id_type:'居民身份证', id_no:'510101198512124558', country:'中国', gender:'男', birth:'1985-12-12', reason:'', checker:'跳振凡' },
+    { fail:false, idx:5, name:'杨贯淇', type:'劳务费补偿', month:'2026-05', raw:'3,600.00', tax:'360.00', net:'3,240.00', phone:'18079143001', bank_no:'2025324025441', bank_name:'中国工商银行', id_type:'居民身份证', id_no:'510101199108214417', country:'中国', gender:'女', birth:'1991-08-21', reason:'', checker:'跳振凡' },
+    { fail:false, idx:6, name:'唐千云', type:'一般劳务费', month:'2026-05', raw:'1,200.00', tax:'120.00', net:'1,080.00', phone:'15023200267', bank_no:'2025224020164', bank_name:'中国工商银行', id_type:'居民身份证', id_no:'510101199502033921', country:'中国', gender:'男', birth:'1995-02-03', reason:'', checker:'跳振凡' }
+  ];
+  // 全部成功:demo 走这条路
+  // 注意:dataMIX 里 2 条失败行 month='',这里派生 dataOK 时把它们也补成"成功"状态(填上 month + 税额)
+  // 这样成功场景下能展示全部 6 条(而非只有原 4 条)
+  var dataOK = dataMIX.map(function(r){
+    var copy = Object.assign({}, r, { fail:false, reason:'' });
+    if (!copy.month) {
+      copy.month = '2026-05';
+      var rawNum = parseFloat(String(copy.raw).replace(/,/g, ''));
+      if (rawNum) {
+        copy.tax = (rawNum * 0.1).toFixed(2);
+        copy.net = (rawNum * 0.9).toFixed(2);
+      }
+    }
+    return copy;
+  });
+  // 「审批失败」场景:9 条全部失败,失败原因统一(绩效办人员信息未更新...)
+  var dataFAIL_ALL = dataMIX.map(function(r){
+    var copy = Object.assign({}, r);
+    copy.fail   = true;
+    copy.reason = '绩效办人员信息未更新，暂时无法计税';
+    copy.month  = '';   // 失败时计税月份留空
+    copy.tax    = '-';  // 税额 -
+    copy.net    = '-';  // 税后金额 -
+    return copy;
+  });
+
+  // ======================== 人员核验数据(第一步) ========================
+  // 6 条人员明细(其中 2 条核验不通过,原因为"院内人员"——演示"部分不通过"场景)
+  var dataVERIFY = [
+    { idx:1, code:'6965831...', status:'未发放', type:'劳务费', name:'谢宇杰', badge:'2024324025100', result:'核验通过',   reason:'',            amount:'3,600.00', summary:'肺癌研究所劳务费', servTime:'2026-03-...', phone:'13610375329' },
+    { idx:2, code:'6965831...', status:'未发放', type:'劳务费', name:'薛萌萌', badge:'2023324020110', result:'核验通过',   reason:'',            amount:'3,600.00', summary:'肺癌研究所劳务费', servTime:'2026-03-...', phone:'17882083707' },
+    { idx:3, code:'6965831...', status:'未发放', type:'劳务费', name:'陈梓佳', badge:'2019181620226', result:'核验通过',   reason:'',            amount:'3,600.00', summary:'肺癌研究所劳务费', servTime:'2026-03-...', phone:'19973646870' },
+    { idx:4, code:'6965831...', status:'未发放', type:'劳务费', name:'李国盛', badge:'2025324025333', result:'核验不通过', reason:'院内人员',     amount:'3,600.00', summary:'肺癌研究所劳务费', servTime:'2026-03-...', phone:'15777799355' },
+    { idx:5, code:'6965831...', status:'未发放', type:'劳务费', name:'杨贯淇', badge:'2025324025441', result:'核验通过',   reason:'',            amount:'3,600.00', summary:'肺癌研究所劳务费', servTime:'2026-03-...', phone:'18079143001' },
+    { idx:6, code:'6965831...', status:'未发放', type:'劳务费', name:'唐千云', badge:'2025224020164', result:'核验不通过', reason:'院内人员',     amount:'1,200.00', summary:'肺癌研究所劳务费', servTime:'2026-03-...', phone:'15023200267' }
+  ];
+
+  function renderVerifyRows(rows) {
+    var html = '';
+    rows.forEach(function (r) {
+      var tagClass = r.result === '核验通过' ? 'ok-tag' : 'fail-tag';
+      html +=
+        '<tr data-idx="' + r.idx + '">' +
+          '<td class="row-num-cell">' + r.idx + '</td>' +
+          '<td>' + r.code + '</td>' +
+          '<td class="status-cell">' + (r.status === '不发放' ? '<span class="marked-no-pay">不发放</span>' : r.status) + '</td>' +
+          '<td>' + r.type + '</td>' +
+          '<td>' + r.name + '</td>' +
+          '<td>' + r.badge + '</td>' +
+          '<td><span class="' + tagClass + '">' + r.result + '</span></td>' +
+          '<td>' + r.reason + '</td>' +
+          '<td>' + r.amount + '</td>' +
+          '<td>' + r.summary + '</td>' +
+          '<td>' + r.servTime + '</td>' +
+          '<td>' + r.phone + '</td>' +
+          '<td class="ops ops-cell"><a href="javascript:void(0)" data-verify-ops="mark-no-pay">标记为不发放</a></td>' +
+        '</tr>';
+    });
+    return html;
+  }
+
+  // 合计金额:只算"未标记为不发放"的行
+  function calcVerifyTotal() {
+    return dataVERIFY.reduce(function (sum, r) {
+      if (r.status !== '不发放') return sum + parseFloat(String(r.amount).replace(/,/g, ''));
+      return sum;
+    }, 0);
+  }
+
+  // 重新渲染整个核验表(数据变化时调用)
+  function renderAllVerify() {
+    if (verifyTbody) verifyTbody.innerHTML = renderVerifyRows(dataVERIFY);
+    if (verifyTotalEl) {
+      verifyTotalEl.textContent = calcVerifyTotal().toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+    }
+    updateVerifyOkButton();
+  }
+
+  // 控制"确认并计税"按钮:存在"核验不通过"且未"标记为不发放"的明细时,置灰
+  function updateVerifyOkButton() {
+    if (!verifyOk) return;
+    var hasUnresolved = dataVERIFY.some(function (r) {
+      return r.result === '核验不通过' && r.status !== '不发放';
+    });
+    verifyOk.disabled = hasUnresolved;
+    verifyOk.classList.toggle('btn-disabled', hasUnresolved);
+  }
+
+  function openVerify() {
+    if (!verifyMask) return;
+    renderAllVerify();
+    verifyMask.classList.add('show');
+  }
+  function closeVerify() {
+    if (verifyMask) verifyMask.classList.remove('show');
+  }
+
+  function renderOps(r) {
+    // 核验阶段标记为不发放的行,不再允许在计税阶段操作
+    if (r.markedNoPay) return '';
+    if (!r.fail) return '';
+    return ''
+      + '<a href="javascript:void(0)" data-ops-action="mark-no-pay" data-row-idx="' + r.idx + '" title="将该条标记为不发放">标记为不发放</a>'
+      + '<a href="javascript:void(0)" data-ops-action="edit"        data-row-idx="' + r.idx + '" title="编辑该条收款信息">编辑</a>'
+      + '<a href="javascript:void(0)" data-ops-action="recalc"      data-row-idx="' + r.idx + '" title="重新发起计税">重新计税</a>';
+  }
+  function renderRows(rows) {
+    var html = '';
+    rows.forEach(function (r) {
+      // 状态优先级:核验阶段标记的不发放 > 计税失败 > 计税成功
+      var tagClass, tagText, reasonTd;
+      if (r.markedNoPay) {
+        tagClass = 'status-tag marked-no-pay';
+        tagText  = '不发放';
+        reasonTd = '核验阶段已标记为不发放';
+      } else if (r.fail) {
+        tagClass = 'status-tag';
+        tagText  = '计税失败';
+        reasonTd = r.reason || '-';
+      } else {
+        tagClass = 'status-tag ok';
+        tagText  = '计税成功';
+        reasonTd = '';
+      }
+      html +=
+        '<tr data-row-idx="' + r.idx + '">' +
+          '<td class="row-num">' + r.idx + '</td>' +
+          '<td><span class="' + tagClass + '">' + tagText + '</span></td>' +
+          '<td>' + reasonTd + '</td>' +
+          '<td>' + r.month + '</td>' +
+          '<td>' + r.type + '</td>' +
+          '<td>' + r.name + '</td>' +
+          '<td>' + r.raw + '</td>' +
+          '<td>' + r.tax + '</td>' +
+          '<td>' + r.net + '</td>' +
+          '<td>' + r.phone + '</td>' +
+          '<td>' + r.bank_no + '</td>' +
+          '<td>' + r.bank_name + '</td>' +
+          '<td>' + r.id_type + '</td>' +
+          '<td>' + r.id_no + '</td>' +
+          '<td>' + r.country + '</td>' +
+          '<td>' + r.gender + '</td>' +
+          '<td>' + r.birth + '</td>' +
+          '<td></td>' +
+          '<td>' + r.checker + '</td>' +
+          '<td class="ops ops-cell">' + renderOps(r) + '</td>' +
+        '</tr>';
+    });
+    return html;
+  }
+  function orderForFail(rows) {
+    var fs = rows.filter(function(r){ return r.fail; });
+    var os = rows.filter(function(r){ return !r.fail; });
+    return fs.concat(os);
+  }
+  function showResult(mode, markedNoPayIdx) {
+    markedNoPayIdx = markedNoPayIdx || [];
+    var isOk  = mode === 'success';
+    var rows;
+    if (mode === 'success') {
+      rows = dataOK.filter(function (r) { return r.month !== ''; });
+    } else if (mode === 'partial') {
+      rows = orderForFail(dataMIX); // 7成功+2失败
+    } else { // 'fail'
+      rows = orderForFail(dataFAIL_ALL); // 9 条全失败
+    }
+    // 把核验阶段标记为不发放的 idx 应用到 rows
+    rows.forEach(function (r) {
+      r.markedNoPay = markedNoPayIdx.indexOf(r.idx) !== -1;
+    });
+    if (failMask)    failMask.classList.toggle('success-mode', isOk);
+    if (failOk)      failOk.textContent = '完成计税并审批'; // 文案固定
+    if (resultTitle) resultTitle.textContent = isOk
+      ? '审批成功，计税全部通过'
+      : (mode === 'partial' ? '审批通过，部分计税失败' : '审批未成功，计税全部失败');
+    if (resultHint) {
+      if (isOk) {
+        resultHint.innerHTML = '本次审批成功，共 <b>' + rows.length + '</b> 条明细均已计税通过，请关注后续财务流程。';
+      } else {
+        var fs = rows.filter(function(r){ return r.fail; }).length;
+        var os = rows.length - fs;
+        resultHint.innerHTML =
+          '本次计税共 <b>' + rows.length + '</b> 条，其中成功 <b style="color:#2e7d32;">' + os + '</b> 条、失败 <b>' + fs + '</b> 条。失败明细已高亮，请核对后可点击下方『重新审批』。';
+      }
+    }
+    if (resultTbody) resultTbody.innerHTML = renderRows(rows);
+    currentRows = rows; // 暴露给 handleOpsAction,标记/撤销时同步 markedNoPay
+    updateTaxOkButton(); // 根据"未标记为不发放的失败行"决定按钮置灰
+    if (failMask)    failMask.classList.add('show');
+  }
+
+  // 「完成计税并审批」按钮置灰逻辑:
+  // 存在「计税失败 且 未标记为不发放」的明细时,按钮置灰
+  // 标记/撤销标记后都会重新调用,所以能即时反馈
+  function updateTaxOkButton() {
+    if (!failOk) return;
+    var hasUnresolved = currentRows.some(function (r) {
+      return r.fail && !r.markedNoPay;
+    });
+    failOk.disabled = hasUnresolved;
+    failOk.classList.toggle('btn-disabled', hasUnresolved);
+  }
+
+  // 操作列按钮交互(仅失败行有)
+  // 同步"标记为不发放"的数据状态,并触发按钮重算
+  function syncMarkedNoPay(row, marked) {
+    var idx = parseInt(row && row.dataset.rowIdx, 10);
+    if (!idx) return;
+    var record = currentRows.find(function (r) { return r.idx === idx; });
+    if (record) record.markedNoPay = marked;
+    updateTaxOkButton();
+  }
+  function handleOpsAction(btn) {
+    var action = btn.dataset.opsAction;
+    var row    = btn.closest('tr');
+    var nameTd = row && row.querySelectorAll('td')[5]; // 姓名是第 6 列
+    var name   = nameTd ? nameTd.textContent.trim() : '';
+    if (action === 'mark-no-pay') {
+      // 状态徽章:计税失败 → 不发放
+      var tag = row && row.querySelector('.status-tag');
+      if (tag) {
+        tag.className = 'status-tag marked-no-pay';
+        tag.textContent = '不发放';
+      }
+      // 按钮:标记为不发放 → 撤销标记(可再点回去)
+      btn.textContent = '撤销标记';
+      btn.classList.add('ops-marked');
+      btn.dataset.opsAction = 'unmark-no-pay';
+      // 同步数据:标记后该行从"未解决的失败"中剔除
+      syncMarkedNoPay(row, true);
+    } else if (action === 'unmark-no-pay') {
+      // 状态徽章:不发放 → 计税失败
+      var tag = row && row.querySelector('.status-tag');
+      if (tag) {
+        tag.className = 'status-tag';
+        tag.textContent = '计税失败';
+      }
+      // 按钮:撤销标记 → 标记为不发放
+      btn.textContent = '标记为不发放';
+      btn.classList.remove('ops-marked');
+      btn.dataset.opsAction = 'mark-no-pay';
+      // 同步数据:撤销后该行重新算作"未解决的失败"
+      syncMarkedNoPay(row, false);
+    } else if (action === 'edit') {
+      alert('编辑收款信息(原型演示)\n姓名: ' + name + '\n后续: 打开该条明细的编辑弹窗');
+    } else if (action === 'recalc') {
+      alert('已发起重新计税(原型演示)\n姓名: ' + name + '\n后续: 调用计税接口 → 刷新该行状态');
+    }
+  }
+
+  var submitTimer = null;
+
+  function showForm() {
+    if (formPane)    formPane.style.display    = '';
+    if (loadingPane) loadingPane.style.display = 'none';
+  }
+  function showLoading() {
+    if (formPane)    formPane.style.display    = 'none';
+    if (loadingPane) loadingPane.style.display = 'block';
+  }
+  function open() {
+    if (submitTimer) { clearTimeout(submitTimer); submitTimer = null; }
+    showForm();
+    mask.classList.add('show');
+    setTimeout(function () { textarea.focus(); textarea.select(); }, 30);
+  }
+  function close() {
+    if (submitTimer) { clearTimeout(submitTimer); submitTimer = null; }
+    showForm();
+    mask.classList.remove('show');
+  }
+  function openFail() {
+    if (failMask) failMask.classList.add('show');
+  }
+  function closeFail() {
+    if (failMask) failMask.classList.remove('show');
+  }
+  function submitApprove() {
+    showLoading();
+    if (submitTimer) clearTimeout(submitTimer);
+    submitTimer = setTimeout(function () {
+      submitTimer = null;
+      // 关掉意见弹窗 → 根据 subbar 切换的 currentDemoMode 决定结果弹窗
+      close();
+      showResult(currentDemoMode);
+    }, 2800);
+  }
+
+  // 「人员核验并计税」按钮 → 第一步:先弹人员核验弹窗,通过后进入第二步计税结果弹窗
+  var verifyBtn = document.getElementById('btn-verify');
+  if (verifyBtn) {
+    verifyBtn.addEventListener('click', function (e) {
+      e.preventDefault(); e.stopPropagation();
+      openVerify();
+    });
+  }
+
+  // 人员核验弹窗交互
+  if (verifyMask) {
+    [verifyClose, verifyCancel].forEach(function (n) {
+      if (!n) return;
+      n.addEventListener('click', function (e) {
+        e.preventDefault(); e.stopPropagation();
+        closeVerify();
+      });
+    });
+    if (verifyRecheck) {
+      verifyRecheck.addEventListener('click', function (e) {
+        e.preventDefault(); e.stopPropagation();
+        // 模拟重新核验:把"核验不通过"的行全部改成"核验通过",并清空原因
+        dataVERIFY.forEach(function (r) {
+          if (r.result === '核验不通过') {
+            r.result = '核验通过';
+            r.reason = '';
+          }
+        });
+        // 重新渲染 + 重算合计 + 更新按钮状态
+        renderAllVerify();
+      });
+    }
+    if (verifyOk) {
+      verifyOk.addEventListener('click', function (e) {
+        e.preventDefault(); e.stopPropagation();
+        if (verifyOk.disabled) return; // 按钮置灰时不响应
+        // 收集核验中标记为不发放的 idx 集合,传递给计税弹窗
+        var markedIdx = dataVERIFY
+          .filter(function (r) { return r.status === '不发放'; })
+          .map(function (r) { return r.idx; });
+        closeVerify();
+        showResult(currentDemoMode, markedIdx);
+      });
+    }
+    verifyMask.addEventListener('click', function (e) {
+      var t = e.target;
+      if (t && t.tagName === 'A' && t.dataset && t.dataset.verifyOps) {
+        e.preventDefault();
+        e.stopPropagation();
+        handleVerifyOpsAction(t);
+        return;
+      }
+      if (e.target === verifyMask) closeVerify();
+    });
+
+    // 人员核验弹窗"标记为不发放"双向操作
+    function handleVerifyOpsAction(btn) {
+      var action = btn.dataset.verifyOps;
+      var row = btn.closest('tr');
+      // 发放状态是第 3 列(序号/发放编码/发放状态,加 .status-cell 标记)
+      var statusTd = row && row.querySelector('.status-cell');
+      // 通过 tr.data-idx 找到对应数据记录,同步 status
+      var idx = parseInt(row && row.dataset.idx, 10);
+      var record = dataVERIFY.find(function (r) { return r.idx === idx; });
+      if (action === 'mark-no-pay') {
+        // 状态变更为"不发放"
+        if (statusTd) {
+          statusTd.innerHTML = '<span class="marked-no-pay">不发放</span>';
+        }
+        if (record) record.status = '不发放';
+        // 按钮:标记为不发放 → 撤销标记
+        btn.textContent = '撤销标记';
+        btn.dataset.verifyOps = 'unmark-no-pay';
+        btn.classList.add('verify-ops-marked');
+      } else if (action === 'unmark-no-pay') {
+        // 状态恢复为"未发放"
+        if (statusTd) {
+          statusTd.innerHTML = '未发放';
+        }
+        if (record) record.status = '未发放';
+        // 按钮:撤销标记 → 标记为不发放
+        btn.textContent = '标记为不发放';
+        btn.dataset.verifyOps = 'mark-no-pay';
+        btn.classList.remove('verify-ops-marked');
+      }
+      // 标记为不发放后,该行从核验中剔除 → 重新计算合计 + 按钮状态
+      if (verifyTotalEl) {
+        verifyTotalEl.textContent = calcVerifyTotal().toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+      }
+      updateVerifyOkButton();
+    }
+  }
+  // 工具栏在 editing 模式下会拦截点击；确保所有内部按钮也不被吞
+  [closeBtn, cancelBtn, okBtn, configLink].forEach(function (n) {
+    if (!n) return;
+    n.addEventListener('click', function (e) {
+      e.preventDefault(); e.stopPropagation();
+      if (n === closeBtn || n === cancelBtn) close();
+      if (n === okBtn) submitApprove();
+    });
+  });
+  mask.addEventListener('click', function (e) {
+    if (e.target === mask) close();
+  });
+  chips.forEach(function (c) {
+    c.addEventListener('click', function (e) {
+      e.preventDefault(); e.stopPropagation();
+      textarea.value = c.getAttribute('data-quick');
+      textarea.focus();
+    });
+  });
+  // 失败结果弹窗交互
+  if (failMask) {
+    if (failClose)  failClose.addEventListener('click',  function (e) { e.preventDefault(); e.stopPropagation(); closeFail(); });
+    if (failCancel) failCancel.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); closeFail(); openVerify(); });
+    if (failOk) {
+      failOk.addEventListener('click', function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        if (failOk.disabled) return; // 置灰时不响应
+        // 完成计税并审批:关闭计税弹窗,在主页面显示"撤回"和"审批通过"按钮
+        closeFail();
+        if (withdrawBtn)     withdrawBtn.style.display     = '';
+        if (approveFinalBtn) approveFinalBtn.style.display = '';
+      });
+    }
+    failMask.addEventListener('click', function (e) {
+      var t = e.target;
+      // 操作列按钮点击(标记为不发放 / 撤销标记 / 编辑 / 重新计税)
+      if (t && t.tagName === 'A' && t.dataset && t.dataset.opsAction) {
+        e.preventDefault();
+        e.stopPropagation();
+        handleOpsAction(t);
+        return;
+      }
+      if (e.target === failMask) closeFail();
+    });
+  }
+  document.addEventListener('keydown', function (e) {
+    if (verifyMask && verifyMask.classList.contains('show') && e.key === 'Escape') {
+      e.preventDefault(); closeVerify(); return;
+    }
+    if (failMask && failMask.classList.contains('show') && e.key === 'Escape') {
+      e.preventDefault(); closeFail(); return;
+    }
+    if (mask.classList.contains('show') && e.key === 'Escape') {
+      e.preventDefault(); close();
+    }
+  });
+
+  // 主页面按钮:撤回 / 审批通过
+  if (withdrawBtn) {
+    withdrawBtn.addEventListener('click', function (e) {
+      e.preventDefault();
+      e.stopPropagation();
+      // 撤回:隐藏"撤回"和"审批通过",回到只有人员核验/审批驳回/打印单据
+      withdrawBtn.style.display     = 'none';
+      if (approveFinalBtn) approveFinalBtn.style.display = 'none';
+    });
+  }
+  if (approveFinalBtn) {
+    approveFinalBtn.addEventListener('click', function (e) {
+      e.preventDefault();
+      e.stopPropagation();
+      alert('审批通过(原型演示)\n后续: 提交审批结果 → 单据状态变为「已审批」');
+    });
+  }
+})();
+</script>
+
+<!-- ===========================================================
+     ▼ TOOLBAR INSERT  (from iBoss智能审批_客户评审原型.html)
+     最小适配:
+       1. PROTECTED 包含 .stage
+       2. doSave 文件名 = 劳务费报销审批通过_原型.html
+     =========================================================== -->
+<style id="edit-toolbar-styles">
+/* toolbar */
+#edit-toolbar {
+  position: fixed;
+  bottom: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  background: rgba(15, 23, 42, 0.92);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 12px;
+  color: #f8fafc;
+  font-size: 13px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+  user-select: none;
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif;
+  white-space: nowrap;
+  transition: bottom 0.2s, left 0.2s, right 0.2s, padding 0.2s;
+}
+/* collapsed: hide everything except the toggle-collapse button, snap to bottom-right */
+#edit-toolbar.collapsed {
+  left: auto;
+  right: 16px;
+  transform: none;
+  padding: 0;
+  border-radius: 22px;
+  background: rgba(37, 99, 235, 0.92);
+  border-color: rgba(37, 99, 235, 0.95);
+  box-shadow: 0 6px 20px rgba(37, 99, 235, 0.45);
+}
+#edit-toolbar.collapsed > *:not([data-action="toggle-collapse"]) { display: none !important; }
+#edit-toolbar.collapsed [data-action="toggle-collapse"] {
+  border: none;
+  background: transparent;
+  padding: 10px 18px;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+}
+#edit-toolbar.collapsed [data-action="toggle-collapse"]:hover { background: rgba(255,255,255,0.15); }
+#edit-toolbar button,
+#edit-toolbar label {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  color: #f8fafc;
+  padding: 6px 10px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 13px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-family: inherit;
+}
+#edit-toolbar button:hover:not(:disabled),
+#edit-toolbar label:hover { background: rgba(255, 255, 255, 0.16); }
+#edit-toolbar button:disabled { opacity: 0.35; cursor: not-allowed; }
+#edit-toolbar button.primary { background: rgba(37, 99, 235, 0.4); border-color: rgba(37, 99, 235, 0.6); }
+#edit-toolbar button.danger { background: rgba(220, 38, 38, 0.35); border-color: rgba(220, 38, 38, 0.55); }
+#edit-toolbar input[type=color] {
+  width: 36px;
+  height: 28px;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 4px;
+  background: transparent;
+  cursor: pointer;
+}
+#edit-toolbar input[type=number] {
+  width: 56px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  color: #f8fafc;
+  padding: 4px 6px;
+  border-radius: 4px;
+  font: inherit;
+}
+#edit-toolbar .sep {
+  width: 1px;
+  height: 22px;
+  background: rgba(255, 255, 255, 0.18);
+  margin: 0 2px;
+}
+#edit-toolbar .selected-label {
+  margin-left: auto;
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.55);
+  font-family: ui-monospace, SFMono-Regular, monospace;
+}
+#edit-toolbar .pill {
+  padding: 6px 12px;
+  background: rgba(245, 158, 11, 0.25);
+  border: 1px solid rgba(245, 158, 11, 0.4);
+  border-radius: 6px;
+  font-size: 12px;
+  color: #fde68a;
+}
+#edit-toolbar[data-text-editing] button:not(.exit-edit),
+#edit-toolbar[data-text-editing] label { pointer-events: none; opacity: 0.35; }
+
+/* selection visual */
+.edit-selected {
+  outline: 2px solid #2563eb !important;
+  outline-offset: -2px !important;
+}
+body.edit-on .stage * { cursor: pointer; }
+body.edit-on .stage [contenteditable=true] { cursor: text; }
+</style>
+
+<script id="edit-toolbar-script">
+(function () {
+  'use strict';
+
+  // ============================================================
+  // Config
+  // ============================================================
+  const M = { editing: false, selected: null, textEditing: null, undo: [], redo: [], MAX: 60 };
+  const BLOCK_SEL = 'div,section,aside,header,footer,li,ul,ol,p,h1,h2,h3,h4,a,button,img,span[class],[class]';
+  const PROTECTED = '.stage,.phone,#content';
+
+  // ============================================================
+  // Patch renderAll: when editing, no-op
+  // ============================================================
+  const _origRenderAll = window.renderAll;
+  if (typeof _origRenderAll === 'function') {
+    window.renderAll = function () {
+      if (M.editing) return;
+      return _origRenderAll.apply(this, arguments);
+    };
+  }
+
+  // ============================================================
+  // Kill timers (clock interval would still hit #statusTime)
+  // ============================================================
+  function killTimers() {
+    const hi = setTimeout(function () {}, 0);
+    for (let i = 0; i <= hi; i++) {
+      try { clearInterval(i); clearTimeout(i); } catch (_) {}
+    }
+  }
+
+  // ============================================================
+  // Snapshots — of .stage only (toolbar lives outside .stage)
+  // ============================================================
+  const stage = function () { return document.querySelector('.stage'); };
+  function snapshot() {
+    M.undo.push(stage().innerHTML);
+    if (M.undo.length > M.MAX) M.undo.shift();
+    M.redo = [];
+    updateUndoButtons();
+  }
+  function restore(h) {
+    stage().innerHTML = h;
+    M.selected = null;
+    commitText(true);
+    updateUndoButtons();
+    updateSelectedLabel();
+  }
+  function undo() {
+    if (M.undo.length < 2) return;
+    const cur = M.undo.pop();
+    M.redo.push(cur);
+    restore(M.undo[M.undo.length - 1]);
+  }
+  function redo() {
+    if (!M.redo.length) return;
+    const h = M.redo.pop();
+    M.undo.push(h);
+    restore(h);
+  }
+
+  // ============================================================
+  // Toolbar UI — built via DOM, not string, so no escaping issues
+  // ============================================================
+  const bar = document.createElement('div');
+  bar.id = 'edit-toolbar';
+
+  function btn(label, action, opts) {
+    opts = opts || {};
+    const b = document.createElement('button');
+    b.textContent = label;
+    b.dataset.action = action;
+    if (opts.primary) b.className = 'primary';
+    if (opts.danger) b.className = 'danger';
+    if (opts.kbd) b.title = opts.kbd;
+    return b;
+  }
+  function labeledColor(label, action) {
+    const lab = document.createElement('label');
+    lab.textContent = label;
+    const inp = document.createElement('input');
+    inp.type = 'color';
+    inp.dataset.action = action;
+    lab.appendChild(inp);
+    return { lab: lab, inp: inp };
+  }
+  function labeledNum(label, action, ph) {
+    const lab = document.createElement('label');
+    lab.textContent = label;
+    const inp = document.createElement('input');
+    inp.type = 'number';
+    inp.min = '0';
+    inp.placeholder = ph || 'auto';
+    inp.dataset.action = action;
+    lab.appendChild(inp);
+    return { lab: lab, inp: inp };
+  }
+  const toggleBtn = btn('✋ 编辑 OFF', 'toggle', { primary: true });
+  const tc = labeledColor('文字', 'text-color');
+  const bgc = labeledColor('背景', 'bg-color');
+  const clearBgBtn = btn('无背景', 'clear-bg');
+  const wInput = labeledNum('宽', 'width');
+  const hInput = labeledNum('高', 'height');
+  const upBtn = btn('⬆ 父级', 'parent');
+  const delBtn = btn('🗑', 'delete', { danger: true });
+  const undoBtn = btn('↶', 'undo');
+  const redoBtn = btn('↷', 'redo');
+  const saveBtn = btn('💾 保存', 'save', { primary: true });
+  const exitEditBtn = btn('完成', 'exit-edit', { primary: true });
+  const collapseBtn = btn('🛠 展开', 'toggle-collapse', { primary: true });
+  const selectedLabel = document.createElement('span');
+  selectedLabel.className = 'selected-label';
+  selectedLabel.textContent = '未选中';
+
+  bar.appendChild(collapseBtn);
+  bar.appendChild(toggleBtn);
+  bar.appendChild(btn_Sep());
+  bar.appendChild(tc.lab);
+  bar.appendChild(bgc.lab);
+  bar.appendChild(clearBgBtn);
+  bar.appendChild(btn_Sep());
+  bar.appendChild(wInput.lab);
+  bar.appendChild(hInput.lab);
+  bar.appendChild(upBtn);
+  bar.appendChild(delBtn);
+  bar.appendChild(btn_Sep());
+  bar.appendChild(undoBtn);
+  bar.appendChild(redoBtn);
+  bar.appendChild(btn_Sep());
+  bar.appendChild(saveBtn);
+  bar.appendChild(exitEditBtn);
+  bar.appendChild(selectedLabel);
+  document.body.appendChild(bar);
+
+  function btn_Sep() {
+    const s = document.createElement('span');
+    s.className = 'sep';
+    return s;
+  }
+
+  // ============================================================
+  // Edit-mode toggle
+  // ============================================================
+  function setEditing(on) {
+    if (M.editing === on) return;
+    M.editing = on;
+    document.body.classList.toggle('edit-on', on);
+    toggleBtn.textContent = on ? '✋ 编辑 ON' : '✋ 编辑 OFF';
+    toggleBtn.classList.toggle('primary', !on);
+    if (on) {
+      killTimers();
+      if (!M.undo.length) snapshot();
+    } else {
+      commitText(true);
+      deselect();
+    }
+    refreshInspector();
+  }
+
+  // ============================================================
+  // Selection
+  // ============================================================
+  function select(el) {
+    if (!el || el === document.body || el === document.documentElement || (bar.contains && bar.contains(el))) {
+      deselect();
+      return;
+    }
+    if (M.selected) M.selected.classList.remove('edit-selected');
+    M.selected = el;
+    el.classList.add('edit-selected');
+    refreshInspector();
+  }
+  function deselect() {
+    if (M.selected) M.selected.classList.remove('edit-selected');
+    M.selected = null;
+    refreshInspector();
+  }
+  function refreshInspector() {
+    updateSelectedLabel();
+    if (M.selected) {
+      const cs = getComputedStyle(M.selected);
+      const rect = M.selected.getBoundingClientRect();
+      wInput.inp.value = Math.round(rect.width) || '';
+      hInput.inp.value = Math.round(rect.height) || '';
+      bgc.lab.querySelector('input').value = rgbToHex(cs.backgroundColor) || '#000000';
+      tc.lab.querySelector('input').value = rgbToHex(cs.color) || '#000000';
+      const onText = !!M.textEditing;
+      setTextEditingUI(onText);
+    } else {
+      setTextEditingUI(false);
+      bgc.lab.querySelector('input').value = '#000000';
+      tc.lab.querySelector('input').value = '#000000';
+      wInput.inp.value = '';
+      hInput.inp.value = '';
+    }
+  }
+  function updateSelectedLabel() {
+    if (!M.selected) { selectedLabel.textContent = '未选中'; return; }
+    const tag = M.selected.tagName.toLowerCase();
+    const cls = M.selected.className && typeof M.selected.className === 'string'
+      ? M.selected.className.split(/\s+/).filter(Boolean)[0]
+      : '';
+    selectedLabel.textContent = tag + (cls ? '.' + cls : '');
+  }
+  function setTextEditingUI(on) {
+    if (on) { bar.dataset.textEditing = '1'; exitEditBtn.textContent = '完成 (Esc 取消)'; }
+    else { delete bar.dataset.textEditing; exitEditBtn.textContent = '完成'; }
+  }
+  function rgbToHex(rgb) {
+    const m = rgb && rgb.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/);
+    if (!m) return '';
+    return '#' + [m[1], m[2], m[3]].map(function (n) {
+      const h = Number(n).toString(16);
+      return h.length === 1 ? '0' + h : h;
+    }).join('');
+  }
+  function updateUndoButtons() {
+    undoBtn.disabled = M.undo.length < 2;
+    redoBtn.disabled = M.redo.length === 0;
+  }
+
+  // ============================================================
+  // Edits
+  // ============================================================
+  function setColor(prop, value) {
+    if (!M.selected) return;
+    snapshot();
+    M.selected.style[prop] = value;
+    updateUndoButtons();
+  }
+  function setSize(prop, value) {
+    if (!M.selected) return;
+    const v = parseFloat(value);
+    if (!v || v <= 0) return;
+    snapshot();
+    if (prop === 'width' && M.selected.parentElement) {
+      const pd = getComputedStyle(M.selected.parentElement).display;
+      if (/flex/.test(pd)) M.selected.style.flex = '0 0 auto';
+    }
+    M.selected.style[prop] = v + 'px';
+    updateUndoButtons();
+  }
+  function clearBg() {
+    if (!M.selected) return;
+    snapshot();
+    M.selected.style.backgroundColor = '';
+    const cs = getComputedStyle(M.selected);
+    if (cs.backgroundImage && cs.backgroundImage !== 'none') {
+      M.selected.style.background = '';
+    }
+    refreshInspector();
+    updateUndoButtons();
+  }
+  function delSel() {
+    if (!M.selected) return;
+    for (const p of PROTECTED.split(',')) {
+      if (M.selected.matches && M.selected.matches(p)) return;
+    }
+    if (M.selected === stage()) return;
+    snapshot();
+    M.selected.remove();
+    M.selected = null;
+    refreshInspector();
+    updateUndoButtons();
+  }
+  function selectParent() {
+    if (!M.selected) return;
+    const par = M.selected.parentElement;
+    if (!par || par === document.body) return;
+    select(par);
+  }
+
+  // ============================================================
+  // Text editing (contenteditable)
+  // ============================================================
+  function beginTextEdit(el) {
+    if (!el) return;
+    commitText(true);
+    snapshot();
+    M.textEditing = el;
+    el._editPre = el.innerHTML;
+    el.contentEditable = 'true';
+    el.focus();
+    try {
+      const range = document.createRange();
+      range.selectNodeContents(el);
+      const sel = window.getSelection();
+      sel.removeAllRanges();
+      sel.addRange(range);
+    } catch (_) {}
+    el.addEventListener('blur', function onBlur() {
+      el.removeEventListener('blur', onBlur);
+      el.removeEventListener('keydown', onEsc);
+      if (M.textEditing === el) {
+        el.contentEditable = 'false';
+        M.textEditing = null;
+        setTextEditingUI(false);
+        refreshInspector();
+      }
+    });
+    function onEsc(ev) {
+      if (ev.key === 'Escape') {
+        ev.preventDefault();
+        el.innerHTML = el._editPre;
+        el.blur();
+      }
+    }
+    el.addEventListener('keydown', onEsc);
+    setTextEditingUI(true);
+  }
+  function commitText(force) {
+    if (M.textEditing && force !== true) return;
+    if (M.textEditing) {
+      try { M.textEditing.contentEditable = 'false'; } catch (_) {}
+    }
+    M.textEditing = null;
+    setTextEditingUI(false);
+  }
+
+  // ============================================================
+  // Save — restore-and-freeze trick
+  // ============================================================
+  function doSave() {
+    commitText(true);
+    deselect();
+    const stageHtml = stage().outerHTML;
+    const docNode = document.documentElement.cloneNode(true);
+    docNode.querySelectorAll('#edit-toolbar, #edit-toolbar-styles, #edit-toolbar-script')
+      .forEach(function (n) { n.remove(); });
+    docNode.querySelectorAll('.edit-selected')
+      .forEach(function (n) { n.classList.remove('edit-selected'); });
+    docNode.querySelectorAll('[contenteditable]')
+      .forEach(function (n) { n.removeAttribute('contenteditable'); });
+
+    const escaped = stageHtml
+      .replace(/\\/g, '\\\\')
+      .replace(/`/g, '\\`')
+      .replace(/<\/(script)/gi, '<\\/$1');
+
+    let html;
+    try {
+      const restorer =
+        '<script>\n' +
+        'window.renderAll = function(){};\n' +
+        'document.addEventListener("DOMContentLoaded", function(){\n' +
+        '  var s = document.querySelector(".stage");\n' +
+        '  if (s) s.outerHTML = `' + escaped + '`;\n' +
+        '});\n' +
+        '<' + '/script>';
+      const baseHtml = '<!DOCTYPE html>\n' + docNode.outerHTML;
+      html = baseHtml.replace('</body>', restorer + '\n</body>');
+    } catch (e) {
+      html = '<!DOCTYPE html>\n' +
+        '<html lang="zh-CN">\n<head>' +
+        document.head.innerHTML.replace(
+          /<script[\s\S]*?<\/script>/g, ''
+        ) +
+        '</head>\n<body>' +
+        document.body.innerHTML.replace(
+          /<div id="edit-toolbar"[\s\S]*?<\/div>/, ''
+        ) +
+        '</body>\n</html>';
+    }
+
+    const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = '劳务费报销审批通过_已编辑.html';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  }
+
+  // ============================================================
+  // Click handling (capture, document-level)
+  // ============================================================
+  document.addEventListener('click', function (e) {
+    if (!M.editing) return;
+    if (bar.contains(e.target)) return;
+    if (M.textEditing && M.textEditing.contains(e.target)) return;
+    e.preventDefault();
+    e.stopPropagation();
+    const el = e.altKey
+      ? e.target
+      : (e.target.closest && e.target.closest(BLOCK_SEL)) || e.target;
+    select(el);
+  }, true);
+
+  document.addEventListener('dblclick', function (e) {
+    if (!M.editing) return;
+    if (bar.contains(e.target)) return;
+    if (M.textEditing && M.textEditing.contains(e.target)) return;
+    e.preventDefault();
+    e.stopPropagation();
+    const base = M.selected || (e.target.closest && e.target.closest(BLOCK_SEL)) || e.target;
+    beginTextEdit(base);
+  }, true);
+
+  // Toolbar actions
+  function onToolbarEvent(e, isInput) {
+    const t = e.target;
+    const action = t.dataset && t.dataset.action;
+    if (!action) return;
+    if (action === 'bg-color' || action === 'text-color' ||
+        action === 'width'   || action === 'height') {
+      if (e.type !== 'input' && e.type !== 'change') return;
+      if (!M.selected) return;
+      if (action === 'bg-color')   setColor('backgroundColor', t.value);
+      if (action === 'text-color') setColor('color', t.value);
+      if (action === 'width')      setSize('width', t.value);
+      if (action === 'height')     setSize('height', t.value);
+      return;
+    }
+    if (isInput) return;
+    e.preventDefault();
+    e.stopPropagation();
+    switch (action) {
+      case 'toggle':         setEditing(!M.editing); break;
+      case 'delete':         delSel(); break;
+      case 'undo':           undo(); break;
+      case 'redo':           redo(); break;
+      case 'parent':         selectParent(); break;
+      case 'clear-bg':       clearBg(); break;
+      case 'exit-edit':      commitText(false); break;
+      case 'save':           doSave(); break;
+      case 'toggle-collapse': toggleCollapse(); break;
+    }
+  }
+
+  function toggleCollapse() {
+    const isCollapsed = bar.classList.toggle('collapsed');
+    collapseBtn.textContent = isCollapsed ? '🛠 展开' : '− 收起';
+  }
+  bar.addEventListener('click', function (e) { onToolbarEvent(e, false); });
+  bar.addEventListener('input', function (e) { onToolbarEvent(e, true); });
+  bar.addEventListener('change', function (e) { onToolbarEvent(e, true); });
+
+  // ============================================================
+  // Global keyboard
+  // ============================================================
+  document.addEventListener('keydown', function (e) {
+    if (bar.contains(e.target)) return;
+    if (M.textEditing && M.textEditing.contains(e.target)) {
+      return;
+    }
+    const meta = e.ctrlKey || e.metaKey;
+    if (meta && (e.key === 'z' || e.key === 'Z')) {
+      e.preventDefault();
+      if (e.shiftKey) redo(); else undo();
+      return;
+    }
+    if (meta && (e.key === 'y' || e.key === 'Y')) {
+      e.preventDefault(); redo(); return;
+    }
+    if (e.key === 'Escape' && M.selected) {
+      e.preventDefault();
+      deselect();
+      return;
+    }
+    if ((e.key === 'Delete' || e.key === 'Backspace') && M.selected && M.editing) {
+      e.preventDefault();
+      delSel();
+      return;
+    }
+  });
+
+  // ============================================================
+  // Init
+  // ============================================================
+  refreshInspector();
+  updateUndoButtons();
+  bar.classList.add('collapsed');
+  collapseBtn.textContent = '🛠 展开';
+})();
+</script>
+<!-- ▲ END TOOLBAR INSERT -->
+
+</body>
+</html>
